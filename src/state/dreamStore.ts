@@ -147,6 +147,8 @@ export const liveRefs = {
   hallwayBlackout: 0,
   heartbeatBoost: 0,
   monsterEscalation: 0,
+  moveForward: 0,
+  moveStrafe: 0,
   lucidSkyTint: state.lucidSkyTint as LucidSkyTint,
 };
 

@@ -1,3 +1,4 @@
+import type { SceneId } from '../state/types';
 import { audioEngine } from './AudioEngine';
 
 export function playCassetteClick(): void {
@@ -369,4 +370,32 @@ export function playGlitchTearSfx(): void {
   g.connect(out);
   osc.start(now);
   osc.stop(now + 0.28);
+}
+
+export function playFootstep(sceneId: SceneId): void {
+  const ctx = audioEngine.getContext();
+  const out = audioEngine.getSfxBus();
+  if (!ctx || !out) return;
+
+  const now = ctx.currentTime;
+  const isWet = sceneId === 'poolrooms' || sceneId === 'hallway' || sceneId === 'meatcore';
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+
+  osc.type = isWet ? 'sine' : 'triangle';
+  const startFreq =
+    sceneId === 'meatcore' ? 95 : sceneId === 'poolrooms' || sceneId === 'hallway' ? 240 : 140;
+  const endFreq = sceneId === 'meatcore' ? 42 : 68;
+
+  osc.frequency.setValueAtTime(startFreq + Math.random() * 25, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.08);
+
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(isWet ? 0.065 : 0.048, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+  osc.connect(g);
+  g.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.12);
 }

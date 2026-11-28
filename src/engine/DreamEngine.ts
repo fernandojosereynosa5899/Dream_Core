@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audioEngine } from '../audio/AudioEngine';
 import {
   playCassetteClick,
+  playFootstep,
   playGlitchTearSfx,
   playHeartbeatThump,
   playPortalTransition,
@@ -48,6 +49,12 @@ export class DreamEngine {
   private targetPitch = 0.04;
   private currentYaw = 0;
   private currentPitch = 0.04;
+
+  // First-person walking & head-bob
+  private playerPos = new THREE.Vector3(0, 2.2, 3.6);
+  private keysPressed = new Set<string>();
+  private walkPhase = 0;
+  private stepCooldown = 0;
 
   // Secret counters
   private obeliskClicks = 0;
@@ -117,6 +124,7 @@ export class DreamEngine {
     this.scene.add(next.group);
     this.entityManager.applyAnchors(next.getSpawnAnchors());
 
+    this.playerPos.set(0, 2.2, 3.6);
     this.targetYaw = 0;
     this.targetPitch = 0.03;
   }
@@ -197,12 +205,24 @@ export class DreamEngine {
     this.pipeline.setSize(width, height);
   };
 
+  private onKeyDown = (e: KeyboardEvent): void => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    this.keysPressed.add(e.code);
+  };
+
+  private onKeyUp = (e: KeyboardEvent): void => {
+    this.keysPressed.delete(e.code);
+  };
+
   private bindEvents(): void {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
   }
 
   private performClickRaycast(): void {
@@ -421,22 +441,74 @@ export class DreamEngine {
 
     this.scenes[this.activeSceneId].update(dt, elapsed, nextAnomaly);
 
-    // Camera drag/look + parallax + shake + bed tilt
+    // Camera drag/look + first-person walking + head-bob + parallax + shake + bed tilt
     const camSmooth = 1 - Math.exp(-dt * 7.5);
     this.currentYaw += (this.targetYaw - this.currentYaw) * camSmooth;
     this.currentPitch += (this.targetPitch - this.currentPitch) * camSmooth;
 
-    const parallaxX = this.pointerNdc.x * 0.22;
-    const parallaxY = this.pointerNdc.y * 0.14;
+    let forwardInput = liveRefs.moveForward;
+    if (this.keysPressed.has('KeyW') || this.keysPressed.has('ArrowUp')) forwardInput += 1;
+    if (this.keysPressed.has('KeyS') || this.keysPressed.has('ArrowDown')) forwardInput -= 1;
+
+    let strafeInput = liveRefs.moveStrafe;
+    if (this.keysPressed.has('KeyD') || this.keysPressed.has('ArrowRight')) strafeInput += 1;
+    if (this.keysPressed.has('KeyA') || this.keysPressed.has('ArrowLeft')) strafeInput -= 1;
+
+    forwardInput = THREE.MathUtils.clamp(forwardInput, -1, 1);
+    strafeInput = THREE.MathUtils.clamp(strafeInput, -1, 1);
+
+    const moveMag = Math.hypot(forwardInput, strafeInput);
+    let headBob = 0;
+
+    if (moveMag > 0.05 && state.entered && !this.bedSleeping) {
+      const speed = 4.6 * dt;
+      const nf = forwardInput / Math.max(1, moveMag);
+      const ns = strafeInput / Math.max(1, moveMag);
+
+      const fwdX = -Math.sin(this.currentYaw);
+      const fwdZ = -Math.cos(this.currentYaw);
+      const rightX = Math.cos(this.currentYaw);
+      const rightZ = -Math.sin(this.currentYaw);
+
+      this.playerPos.x += (fwdX * nf + rightX * ns) * speed;
+      this.playerPos.z += (fwdZ * nf + rightZ * ns) * speed;
+
+      // Per-scene walkable collision bounds
+      const bounds: Record<SceneId, [number, number, number, number]> = {
+        hallway: [-2.8, 2.8, -28, 4.5],
+        meatcore: [-4.8, 4.8, -28, 4.5],
+        poolrooms: [-18, 18, -22, 16],
+        arcade: [-17, 17, -18, 16],
+        broken_web: [-22, 22, -22, 12],
+        meadow: [-13.5, 13.5, -26, 12],
+      };
+      const [minX, maxX, minZ, maxZ] = bounds[this.activeSceneId];
+      this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, minX, maxX);
+      this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, minZ, maxZ);
+
+      this.walkPhase += dt * 9.5;
+      headBob = Math.sin(this.walkPhase) * 0.065;
+
+      this.stepCooldown -= dt;
+      if (this.stepCooldown <= 0) {
+        this.stepCooldown = 0.46;
+        playFootstep(this.activeSceneId);
+      }
+    } else {
+      this.stepCooldown = 0;
+    }
+
+    const parallaxX = this.pointerNdc.x * 0.16;
+    const parallaxY = this.pointerNdc.y * 0.1;
 
     liveRefs.cameraShake = Math.max(liveRefs.cameraShake - dt * 0.45, entityRes.shake);
     const shakeX = (Math.random() - 0.5) * liveRefs.cameraShake;
     const shakeY = (Math.random() - 0.5) * liveRefs.cameraShake;
 
     this.camera.position.set(
-      parallaxX + shakeX,
-      2.2 - liveRefs.bedTilt * 1.15 + parallaxY + shakeY,
-      3.6 - liveRefs.bedTilt * 1.2
+      this.playerPos.x + parallaxX + shakeX,
+      this.playerPos.y + headBob - liveRefs.bedTilt * 1.15 + parallaxY + shakeY,
+      this.playerPos.z - liveRefs.bedTilt * 1.2
     );
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.y = this.currentYaw - this.pointerNdc.x * 0.06;
@@ -468,6 +540,8 @@ export class DreamEngine {
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
 
     Object.values(this.scenes).forEach((s) => s.dispose());
     this.pipeline.dispose();

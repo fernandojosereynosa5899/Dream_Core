@@ -6,6 +6,7 @@ import { SCENE_NAMES, dreamStore } from '../state/dreamStore';
 import type { SceneId } from '../state/types';
 import { captureDreamPNG } from '../utils/dreamExporter';
 import { CassettePlayer } from './CassettePlayer';
+import { TouchMovePad } from './TouchMovePad';
 
 interface HandycamHUDProps {
   engineRef: React.RefObject<DreamEngine | null>;
@@ -229,7 +230,8 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
 
         {/* BOTTOM BAR — Hidden completely in Cinema Mode */}
         {!cinemaMode && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <TouchMovePad />
             {/* Expandable [ CONTROLES ] drawer (collapsed by default) */}
             {controlsOpen && (
               <div className="hud-panel hud-interactive controls-popover liminal-scroll">
