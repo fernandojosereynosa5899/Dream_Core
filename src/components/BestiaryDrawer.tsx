@@ -68,10 +68,10 @@ export function BestiaryDrawer({ engineRef }: BestiaryDrawerProps) {
         >
           <span>LUCIDEZ: {lucidity}%</span>
           <span style={{ color: 'var(--dream-accent)' }}>
-            ENTIDADES: {Object.values(discovered).filter((v) => v > 0).length}/5
+            ENTIDADES: {Object.values(discovered).filter((v) => v > 0).length}/7
           </span>
           <span style={{ color: '#F7C6D9' }}>
-            SECRETOS: {unlockedSecrets.length}/6
+            SECRETOS: {unlockedSecrets.length}/8
           </span>
         </div>
 
@@ -119,7 +119,7 @@ export function BestiaryDrawer({ engineRef }: BestiaryDrawerProps) {
         {/* Secrets ARG Tracker */}
         <section style={{ padding: 10, background: 'rgba(0,0,0,0.45)', border: '1px solid var(--dream-border)' }}>
           <div className="font-vcr" style={{ fontSize: 11, color: '#00F0FF', marginBottom: 8 }}>
-            SECRETOS DESCUBIERTOS: {unlockedSecrets.length} / 6
+            SECRETOS DESCUBIERTOS: {unlockedSecrets.length} / 8
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {SECRET_LIST.map((sec) => {

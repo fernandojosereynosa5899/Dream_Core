@@ -9,6 +9,7 @@ const TRACKS: { id: SoundscapeId; label: string }[] = [
   { id: 'poolrooms', label: 'ECO POOLROOMS' },
   { id: 'estatica314', label: 'ESTÁTICA 3:14' },
   { id: 'arcade1998', label: 'ARCADE UV 1998' },
+  { id: 'meatcore', label: 'PULSO VISCERAL' },
 ];
 
 export function CassettePlayer() {

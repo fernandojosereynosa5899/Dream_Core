@@ -20,6 +20,8 @@ export const SCENE_NAMES: Record<SceneId, string> = {
   poolrooms: 'NIVEL 37 — POOLROOMS',
   hallway: 'EL PASILLO SIN SALIDA',
   arcade: 'SALÓN ARCADE UV (1998)',
+  broken_web: '404 // PÁGINA ROTA (1998)',
+  meatcore: 'CÁMARA VISCERAL // MEATCORE',
 };
 
 function defaultDiscovered(): Record<EntityId, number> {
@@ -29,6 +31,8 @@ function defaultDiscovered(): Record<EntityId, number> {
     winged_eyes: 0,
     shadow_smiler: 0,
     seraph: 0,
+    hanging_maw: 0,
+    corrupt_crawler: 0,
   };
 }
 
@@ -141,6 +145,8 @@ export const liveRefs = {
   seraphSky: 0,
   bedTilt: 0,
   hallwayBlackout: 0,
+  heartbeatBoost: 0,
+  monsterEscalation: 0,
   lucidSkyTint: state.lucidSkyTint as LucidSkyTint,
 };
 
@@ -203,7 +209,9 @@ export const dreamStore = {
           ? 'poolrooms'
           : sceneId === 'arcade'
             ? 'arcade1998'
-            : 'estatica314';
+            : sceneId === 'meatcore'
+              ? 'meatcore'
+              : 'estatica314';
 
     this.setState({
       currentScene: sceneId,

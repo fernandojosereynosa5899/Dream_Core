@@ -1,8 +1,26 @@
-export type SceneId = 'meadow' | 'poolrooms' | 'hallway' | 'arcade';
+export type SceneId =
+  | 'meadow'
+  | 'poolrooms'
+  | 'hallway'
+  | 'arcade'
+  | 'broken_web'
+  | 'meatcore';
 
-export type SoundscapeId = 'pradera1999' | 'poolrooms' | 'estatica314' | 'arcade1998';
+export type SoundscapeId =
+  | 'pradera1999'
+  | 'poolrooms'
+  | 'estatica314'
+  | 'arcade1998'
+  | 'meatcore';
 
-export type EntityId = 'observer' | 'crt_head' | 'winged_eyes' | 'shadow_smiler' | 'seraph';
+export type EntityId =
+  | 'observer'
+  | 'crt_head'
+  | 'winged_eyes'
+  | 'shadow_smiler'
+  | 'seraph'
+  | 'hanging_maw'
+  | 'corrupt_crawler';
 
 export type SecretId =
   | 'dream_within_dream'
@@ -10,7 +28,9 @@ export type SecretId =
   | 'cursed_zapping'
   | 'dont_look_inside'
   | 'webcore_98'
-  | 'wake_attempt';
+  | 'wake_attempt'
+  | 'broken_hyperlink'
+  | 'visceral_pulse';
 
 export type ExportAspect = '4:5' | '16:9';
 

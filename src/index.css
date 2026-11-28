@@ -46,6 +46,12 @@ body,
   inset: 0;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+.webgl-stage canvas {
+  display: block;
+  touch-action: none;
 }
 
 .font-dream {
@@ -387,6 +393,62 @@ input[type='range'].vcr-slider::-moz-range-thumb {
   padding: 32px;
   text-align: center;
   font-family: 'Courier New', monospace;
+}
+
+.controls-popover {
+  align-self: flex-start;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 350px;
+}
+
+/* Mobile UX Optimization */
+@media (max-width: 768px) {
+  .hud-overlay {
+    padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)) 12px;
+  }
+
+  .hud-top-row {
+    gap: 8px;
+  }
+
+  .vcr-floating-text {
+    font-size: 10.5px !important;
+  }
+
+  .vcr-btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 10.5px;
+  }
+
+  .hud-bottom-row {
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .controls-popover {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 56vh;
+    overflow-y: auto;
+  }
+
+  .surreal-subtitles {
+    top: 76px;
+    width: 92vw;
+  }
+
+  .surreal-subtitles p {
+    font-size: 16px !important;
+  }
+
+  .win98-window {
+    max-width: calc(100vw - 24px);
+    min-width: 220px;
+  }
 }
 
 /* Portal Hover Hint */

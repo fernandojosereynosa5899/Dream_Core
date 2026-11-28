@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { playCassetteClick, playPortalTransition } from '../audio/sfx';
+import { playBsodBuzz, playCassetteClick, playPortalTransition, playWin98Chime } from '../audio/sfx';
 import type { DreamEngine } from '../engine/DreamEngine';
 import { useDreamStore } from '../hooks/useDreamStore';
 import { SCENE_NAMES, dreamStore } from '../state/dreamStore';
@@ -12,10 +12,12 @@ interface HandycamHUDProps {
 }
 
 const SCENE_TABS: { id: SceneId; short: string }[] = [
-  { id: 'meadow', short: 'PRADERA 1999' },
+  { id: 'meadow', short: 'PRADERA' },
   { id: 'poolrooms', short: 'NIVEL 37' },
   { id: 'hallway', short: 'PASILLO' },
   { id: 'arcade', short: 'ARCADE UV' },
+  { id: 'broken_web', short: '404 ROTA' },
+  { id: 'meatcore', short: 'MEATCORE' },
 ];
 
 export function HandycamHUD({ engineRef }: HandycamHUDProps) {
@@ -36,6 +38,7 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
   const portalHint = useDreamStore((s) => s.portalHint);
 
   const [frameCount, setFrameCount] = useState(99);
+  const [argCode, setArgCode] = useState('');
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -45,6 +48,24 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
   }, []);
 
   if (!entered) return null;
+
+  const submitArgCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = argCode.trim().toUpperCase();
+    setArgCode('');
+    if (cleaned === '0314') {
+      playWin98Chime();
+      dreamStore.triggerWebcore98(true);
+      dreamStore.toggleControls(false);
+    } else if (cleaned === 'DESPIERTA') {
+      playBsodBuzz();
+      dreamStore.triggerWakeBSOD();
+      dreamStore.toggleControls(false);
+    } else if (cleaned) {
+      playCassetteClick();
+      dreamStore.pushLog(`Código ARG "${cleaned}" rechazado por la cinta.`);
+    }
+  };
 
   const batteryLevel = Math.max(12, Math.round(92 - anomalyFactor * 64));
   const discoveredCount = Object.values(discovered).filter((v) => v > 0).length;
@@ -211,17 +232,7 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {/* Expandable [ CONTROLES ] drawer (collapsed by default) */}
             {controlsOpen && (
-              <div
-                className="hud-panel hud-interactive"
-                style={{
-                  alignSelf: 'flex-start',
-                  padding: '12px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                  maxWidth: 340,
-                }}
-              >
+              <div className="hud-panel hud-interactive controls-popover liminal-scroll">
                 <CassettePlayer />
 
                 <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
@@ -230,7 +241,7 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
                       key={tab.id}
                       type="button"
                       className={`vcr-btn ${currentScene === tab.id ? 'active' : ''}`}
-                      style={{ padding: '4px 8px', fontSize: 10 }}
+                      style={{ padding: '5px 8px', fontSize: 10 }}
                       onClick={() => handleSceneSelect(tab.id)}
                     >
                       {tab.short}
@@ -238,11 +249,11 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
                   ))}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     className={`vcr-btn ${isAnomalyMode ? 'danger' : 'active'}`}
-                    style={{ padding: '4px 8px', fontSize: 10 }}
+                    style={{ padding: '5px 8px', fontSize: 10 }}
                     onClick={() => {
                       playCassetteClick();
                       dreamStore.toggleAnomalyMode();
@@ -263,10 +274,37 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
                       value={vhsManual}
                       onChange={(e) => dreamStore.setVhsManualIntensity(parseFloat(e.target.value))}
                       className="vcr-slider"
-                      style={{ width: 80 }}
+                      style={{ width: 84 }}
                     />
                   </label>
                 </div>
+
+                {/* Mobile-friendly ARG Code input */}
+                <form
+                  onSubmit={submitArgCode}
+                  style={{ display: 'flex', gap: 6, alignItems: 'center', borderTop: '1px solid var(--dream-border)', paddingTop: 8 }}
+                >
+                  <input
+                    type="text"
+                    value={argCode}
+                    onChange={(e) => setArgCode(e.target.value)}
+                    placeholder="CÓDIGO ARG..."
+                    aria-label="Código ARG"
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      background: 'rgba(0,0,0,0.65)',
+                      color: '#FFFCE8',
+                      border: '1px solid var(--dream-border)',
+                      padding: '6px 8px',
+                      fontFamily: '"Courier New", monospace',
+                      fontSize: 11,
+                    }}
+                  />
+                  <button type="submit" className="vcr-btn active" style={{ padding: '6px 9px', fontSize: 10 }}>
+                    ENVIAR
+                  </button>
+                </form>
               </div>
             )}
 
@@ -294,7 +332,7 @@ export function HandycamHUD({ engineRef }: HandycamHUDProps) {
                     dreamStore.toggleBestiary(true);
                   }}
                 >
-                  [ BESTIARIO {discoveredCount}/5 · {unlockedSecrets.length}/6 ]
+                  [ BESTIARIO {discoveredCount}/7 · {unlockedSecrets.length}/8 ]
                 </button>
 
                 <button

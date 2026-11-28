@@ -77,6 +77,32 @@ export const BESTIARY_ENTRIES: BestiaryEntry[] = [
     classifiedNote:
       'Be not afraid / No tengas miedo. Su coro armónico resuena en la memoria incluso tras cambiar de nivel.',
   },
+  {
+    id: 'hanging_maw',
+    code: 'ENT-006',
+    name: 'La Fauce Colgante',
+    classification: 'ORGANISMO VISCERAL / MEATCORE',
+    requiredLucidity: 50,
+    summary:
+      'Anillo de tejido palpitante coronado de dientes óseos con cuatro globos oculares vigilando desde el fondo de la garganta.',
+    behavior:
+      'Habita la Cámara Visceral y se manifiesta también en otros niveles cuando la anomalía supera el 65%.',
+    classifiedNote:
+      'Su latido está sincronizado con el ritmo cardíaco del soñador. No toques el altar del centro si temes despertar dentro de la carne.',
+  },
+  {
+    id: 'corrupt_crawler',
+    code: 'ENT-007',
+    name: 'El Parásito 404',
+    classification: 'ERROR DE MEMORIA / ARÁCNIDO HTML',
+    requiredLucidity: 55,
+    summary:
+      'Silueta hexápoda nerviosa cuya cabeza es una caja wireframe de error HTTP 404 que se convulsiona sobre la rejilla.',
+    behavior:
+      'Ronda la Página Rota de 1998 y brota en cualquier escenario cuando la anomalía supera el 55%.',
+    classifiedNote:
+      'Nació de los enlaces muertos que nunca nadie volvió a abrir después de medianoche.',
+  },
 ];
 
 export const SURREAL_PHRASES: string[] = [

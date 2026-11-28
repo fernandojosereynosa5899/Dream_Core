@@ -41,15 +41,29 @@ export const SECRET_LIST: SecretMeta[] = [
     id: 'webcore_98',
     code: 'ARG-05',
     title: 'Colapso Webcore 98',
-    hint: 'Teclea el código de cuatro cifras revelado por la televisión, o busca el CD en el Arcade.',
+    hint: 'Teclea 0314 (o usa el campo Código ARG en Controles) o busca el CD en el Arcade.',
     unlockedDesc: 'Sobreviviste a la cascada de ventanas del sistema 98 y estabilizaste la realidad.',
   },
   {
     id: 'wake_attempt',
     code: 'ARG-06',
     title: 'Intento de Despertar',
-    hint: 'Escribe en el teclado el verbo imperativo para intentar salir del sueño.',
+    hint: 'Escribe DESPIERTA en el teclado o en Código ARG para intentar salir del sueño.',
     unlockedDesc: 'ERROR 03:14 — Confirmaste que no existe salida fuera de la cinta.',
+  },
+  {
+    id: 'broken_hyperlink',
+    code: 'ARG-07',
+    title: 'Enlace Roto 404',
+    hint: 'En la sala 404 // Página Rota, toca el hipervínculo /salir.html que sangra.',
+    unlockedDesc: 'El servidor de 1998 devolvió 404 y el Parásito 404 despertó entre los escombros HTML.',
+  },
+  {
+    id: 'visceral_pulse',
+    code: 'ARG-08',
+    title: 'Latido del Abismo',
+    hint: 'En la Cámara Visceral (Meatcore), toca el altar palpitante del centro.',
+    unlockedDesc: 'Despertaste el pulso vivo de las paredes y la Fauce Colgante descendió de la carne.',
   },
 ];
 

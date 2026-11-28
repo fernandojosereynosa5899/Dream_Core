@@ -409,6 +409,79 @@ export function createArcadeUV1998Soundscape(
   };
 }
 
+export function createMeatcoreSoundscape(
+  ctx: AudioContext,
+  output: AudioNode
+): ActiveSoundscape {
+  const master = ctx.createGain();
+  master.gain.value = 0.38;
+  master.connect(output);
+
+  let pitchMult = 1.0;
+  let anomaly = 0;
+
+  // Low organic visceral drone
+  const droneOsc = ctx.createOscillator();
+  const droneOsc2 = ctx.createOscillator();
+  const droneFilter = ctx.createBiquadFilter();
+  const droneGain = ctx.createGain();
+  droneOsc.type = 'sawtooth';
+  droneOsc2.type = 'triangle';
+  droneOsc.frequency.value = 46;
+  droneOsc2.frequency.value = 69;
+  droneFilter.type = 'lowpass';
+  droneFilter.frequency.value = 175;
+  droneFilter.Q.value = 4.5;
+  droneGain.gain.value = 0.24;
+
+  droneOsc.connect(droneFilter);
+  droneOsc2.connect(droneFilter);
+  droneFilter.connect(droneGain);
+  droneGain.connect(master);
+  droneOsc.start();
+  droneOsc2.start();
+
+  // Rhythmic lub-dub sub-bass heartbeat
+  const beatTimer = window.setInterval(() => {
+    const now = ctx.currentTime;
+    const triggerBeat = (offset: number, amp: number) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(92 * pitchMult, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(32 * pitchMult, now + offset + 0.18);
+      g.gain.setValueAtTime(0.001, now + offset);
+      g.gain.linearRampToValueAtTime(amp, now + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.26);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.28);
+    };
+    triggerBeat(0, 0.34);
+    triggerBeat(0.24, 0.22);
+  }, 1150);
+
+  return {
+    setSlowedFactor(mult: number) {
+      pitchMult = mult;
+      const now = ctx.currentTime;
+      droneOsc.frequency.setTargetAtTime(46 * mult, now, 0.2);
+      droneOsc2.frequency.setTargetAtTime(69 * mult, now, 0.2);
+    },
+    setAnomaly(a: number) {
+      anomaly = a;
+      droneFilter.frequency.setTargetAtTime(160 + anomaly * 260, ctx.currentTime, 0.2);
+    },
+    dispose() {
+      window.clearInterval(beatTimer);
+      droneOsc.stop();
+      droneOsc2.stop();
+      master.disconnect();
+    },
+  };
+}
+
 export function buildSoundscape(
   id: SoundscapeId,
   ctx: AudioContext,
@@ -423,5 +496,7 @@ export function buildSoundscape(
       return createEstatica314Soundscape(ctx, output);
     case 'arcade1998':
       return createArcadeUV1998Soundscape(ctx, output);
+    case 'meatcore':
+      return createMeatcoreSoundscape(ctx, output);
   }
 }

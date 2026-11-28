@@ -131,6 +131,51 @@ export function EntityPreviewCanvas({ entityId, unlocked }: EntityPreviewCanvasP
         ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      } else if (entityId === 'hanging_maw') {
+        const cx = w / 2;
+        const cy = h / 2;
+        const pulse = 1 + Math.sin(t * 3.5) * 0.08;
+        ctx.fillStyle = '#240309';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#9e0b22';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#040002';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8e0d5';
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * 23 * pulse, cy + Math.sin(a) * 23 * pulse, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ff003c';
+        ctx.beginPath();
+        ctx.arc(cx - 7, cy - 4, 4, 0, Math.PI * 2);
+        ctx.arc(cx + 7, cy + 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (entityId === 'corrupt_crawler') {
+        const cx = w / 2 + Math.sin(t * 4) * 14;
+        const cy = h * 0.56;
+        ctx.strokeStyle = '#FF003C';
+        ctx.lineWidth = 2;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + i * 6);
+          ctx.lineTo(cx - 26, cy + i * 12 + Math.sin(t * 10 + i) * 6);
+          ctx.moveTo(cx, cy + i * 6);
+          ctx.lineTo(cx + 26, cy + i * 12 - Math.sin(t * 10 + i) * 6);
+          ctx.stroke();
+        }
+        ctx.strokeRect(cx - 12, cy - 22, 24, 16);
+        ctx.fillStyle = '#FF003C';
+        ctx.font = 'bold 10px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('404', cx, cy - 11);
       } else {
         const pulse = 0.65 + Math.sin(t * 2.5) * 0.35;
         ctx.save();

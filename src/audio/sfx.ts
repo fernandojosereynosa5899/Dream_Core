@@ -325,3 +325,48 @@ export function playBsodBuzz(): void {
   osc.start(now);
   osc.stop(now + 0.48);
 }
+
+export function playHeartbeatThump(): void {
+  const ctx = audioEngine.getContext();
+  const out = audioEngine.getSfxBus();
+  if (!ctx || !out) return;
+
+  const now = ctx.currentTime;
+  for (const [offset, amp] of [
+    [0, 0.42],
+    [0.2, 0.28],
+  ] as const) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(105, now + offset);
+    osc.frequency.exponentialRampToValueAtTime(28, now + offset + 0.22);
+    g.gain.setValueAtTime(0.001, now + offset);
+    g.gain.linearRampToValueAtTime(amp, now + offset + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.28);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(now + offset);
+    osc.stop(now + offset + 0.3);
+  }
+}
+
+export function playGlitchTearSfx(): void {
+  const ctx = audioEngine.getContext();
+  const out = audioEngine.getSfxBus();
+  if (!ctx || !out) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(420, now);
+  osc.frequency.setValueAtTime(140, now + 0.06);
+  osc.frequency.setValueAtTime(680, now + 0.12);
+  g.gain.setValueAtTime(0.16, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+  osc.connect(g);
+  g.connect(out);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}

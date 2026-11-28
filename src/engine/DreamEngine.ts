@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { audioEngine } from '../audio/AudioEngine';
 import {
   playCassetteClick,
+  playGlitchTearSfx,
+  playHeartbeatThump,
   playPortalTransition,
   playPowerCutThud,
   playSeraphChoir,
@@ -15,8 +17,10 @@ import type { SceneId } from '../state/types';
 import { VHSPostPipeline } from './postprocessing/VHSPostPipeline';
 import { ArcadeUVScene } from './scenes/ArcadeUVScene';
 import type { LiminalScene, PortalDoor } from './scenes/BaseLiminalScene';
+import { BrokenWebScene } from './scenes/BrokenWebScene';
 import { EndlessHallwayScene } from './scenes/EndlessHallwayScene';
 import { Meadow1999Scene } from './scenes/Meadow1999Scene';
+import { MeatcoreScene } from './scenes/MeatcoreScene';
 import { PoolroomsScene } from './scenes/PoolroomsScene';
 
 export class DreamEngine {
@@ -83,6 +87,8 @@ export class DreamEngine {
       poolrooms: new PoolroomsScene(),
       hallway: new EndlessHallwayScene(),
       arcade: new ArcadeUVScene(),
+      broken_web: new BrokenWebScene(),
+      meatcore: new MeatcoreScene(),
     };
 
     this.entityManager = new EntityManager();
@@ -155,12 +161,15 @@ export class DreamEngine {
     liveRefs.pointerNdcY = this.pointerNdc.y;
 
     if (this.isPointerDown) {
+      const threshold = e.pointerType === 'touch' ? 12 : 6;
+      const sensX = e.pointerType === 'touch' ? 0.0046 : 0.0032;
+      const sensY = e.pointerType === 'touch' ? 0.0038 : 0.0026;
       const distFromDown = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
-      if (distFromDown >= 6) {
+      if (distFromDown >= threshold) {
         const dx = e.clientX - this.lastX;
         const dy = e.clientY - this.lastY;
-        this.targetYaw = THREE.MathUtils.clamp(this.targetYaw + dx * 0.0032, -1.35, 1.35);
-        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * 0.0026, -0.55, 0.65);
+        this.targetYaw = THREE.MathUtils.clamp(this.targetYaw + dx * sensX, -1.35, 1.35);
+        this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * sensY, -0.55, 0.65);
       }
     }
     this.lastX = e.clientX;
@@ -171,8 +180,9 @@ export class DreamEngine {
     if (!this.isPointerDown) return;
     this.isPointerDown = false;
 
+    const tapThreshold = e.pointerType === 'touch' ? 14 : 6;
     const moved = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
-    if (moved < 6) {
+    if (moved < tapThreshold) {
       this.performClickRaycast();
     }
   };
@@ -258,6 +268,24 @@ export class DreamEngine {
       return;
     }
 
+    // Secret 7: Broken 404 Hyperlink
+    if (type === 'broken_link') {
+      playGlitchTearSfx();
+      liveRefs.glitchBurst = 1.0;
+      liveRefs.cameraShake = 0.2;
+      dreamStore.unlockSecret('broken_hyperlink');
+      return;
+    }
+
+    // Secret 8: Meatcore Pulsating Heart Altar
+    if (type === 'meat_heart') {
+      playHeartbeatThump();
+      liveRefs.heartbeatBoost = 1.0;
+      liveRefs.cameraShake = 0.24;
+      dreamStore.unlockSecret('visceral_pulse');
+      return;
+    }
+
     const res = this.entityManager.handleHit(hitObj, liveRefs.anomalyFactor);
     if (res.handled) {
       liveRefs.cameraShake = Math.max(liveRefs.cameraShake, res.shakeImpulse);
@@ -312,6 +340,9 @@ export class DreamEngine {
     if (liveRefs.hallwayBlackout > 0) {
       liveRefs.hallwayBlackout = Math.max(0, liveRefs.hallwayBlackout - dt);
     }
+    if (liveRefs.heartbeatBoost > 0) {
+      liveRefs.heartbeatBoost = Math.max(0, liveRefs.heartbeatBoost - dt * 0.12);
+    }
 
     // Bed sleep camera tilt sequence -> teleport to Arcade UV (Secret 1)
     if (this.bedSleeping) {
@@ -338,7 +369,8 @@ export class DreamEngine {
       this.pointerNdc.y,
       this.hoveredObject,
       liveRefs.anomalyFactor,
-      this.camera.position
+      this.camera.position,
+      this.activeSceneId
     );
 
     const visitBias = state.visitCount >= 2 ? 0.12 : 0;
@@ -368,7 +400,11 @@ export class DreamEngine {
           ? '#6a4060'
           : this.activeSceneId === 'arcade'
             ? '#0a0418'
-            : '#B8B8FF';
+            : this.activeSceneId === 'broken_web'
+              ? '#07020c'
+              : this.activeSceneId === 'meatcore'
+                ? '#30040c'
+                : '#B8B8FF';
 
     if (state.lucidSkyTint === 'magenta') fogDay = '#b8429e';
     else if (state.lucidSkyTint === 'cyan') fogDay = '#36b5d8';

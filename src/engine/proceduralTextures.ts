@@ -544,3 +544,88 @@ export function createSeraphBannerTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+export function createBrokenHtmlSlabTexture(
+  title: string,
+  body: string,
+  isLink = false
+): THREE.CanvasTexture {
+  const w = 512;
+  const h = 340;
+  const [canvas, ctx] = makeCanvas(w, h);
+
+  ctx.fillStyle = isLink ? '#14040a' : '#d8d8dc';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = isLink ? '#7a001c' : '#000080';
+  ctx.fillRect(0, 0, w, 40);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 20px "Courier New", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, 14, 27);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(22, 62, 74, 74);
+  ctx.strokeStyle = '#606060';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(22, 62, 74, 74);
+  ctx.strokeStyle = '#ff003c';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(32, 72);
+  ctx.lineTo(86, 126);
+  ctx.moveTo(86, 72);
+  ctx.lineTo(32, 126);
+  ctx.stroke();
+
+  ctx.fillStyle = isLink ? '#ff4d6d' : '#111111';
+  ctx.font = 'bold 22px "Times New Roman", serif';
+  ctx.fillText(isLink ? 'HTTP 404 // NO HAY RETORNO' : '404 Not Found', 116, 94);
+
+  ctx.fillStyle = isLink ? '#00F0FF' : '#0000EE';
+  ctx.font = '20px "Courier New", monospace';
+  ctx.fillText(body, 22, 198);
+  ctx.fillRect(22, 206, Math.min(w - 44, body.length * 12), 2);
+
+  ctx.fillStyle = isLink ? '#ff003c' : '#555555';
+  ctx.font = '15px "Courier New", monospace';
+  ctx.fillText('Apache/1.3.4 (Unix) // 03:14:99', 22, 294);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function createBrokenGridFloorTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const [canvas, ctx] = makeCanvas(size, size);
+
+  ctx.fillStyle = '#05020a';
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.strokeStyle = 'rgba(255, 0, 60, 0.35)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) {
+    const p = (i / 8) * size;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(0, 240, 255, 0.35)';
+  ctx.font = 'bold 16px "Courier New", monospace';
+  ctx.fillText('ERR_0314', 24, 48);
+  ctx.fillText('404', 280, 300);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(10, 10);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
